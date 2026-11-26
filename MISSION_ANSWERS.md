@@ -145,4 +145,4 @@ Bài chấm chạy trong Ubuntu WSL với Docker Engine 29.4.3 và Redis tạm c
 
 - Yêu cầu Codex kiểm tra repo và hỗ trợ hoàn thành lab. Codex đọc rubric, triển khai agent Part 6 và soạn bản nháp câu trả lời từ mã nguồn và các phép chạy cục bộ.
 - Codex chạy script chấm, benchmark và eval, sử dụng output thực tế để điền số liệu. Các phép kiểm tra do Codex chạy được ghi tại các mục tương ứng.
-- Phần người học tự sửa và tự kiểm tra cần được người học bổ sung sau khi đọc code và chạy lại bài.
+- Tôi trực tiếp tạo Redis và Web Service trên Render, cấu hình biến môi trường `REDIS_URL` và `AGENT_API_KEY`, rồi dùng PowerShell kiểm tra `POST /ask` với API key. Kết quả trả HTTP 200 và tôi chụp lại để làm minh chứng.
