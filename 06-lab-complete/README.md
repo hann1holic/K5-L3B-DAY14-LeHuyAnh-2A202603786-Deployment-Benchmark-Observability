@@ -1,7 +1,7 @@
 # Part 6 — Final Project: Production-ready AI Agent
 
-Bạn tự xây một AI agent đủ chuẩn production từ **bản khung** trong thư mục này, kết hợp mọi thứ đã học ở Part 1–5.
-Mọi file đều đã có sẵn, phần việc của bạn nằm ở các chỗ ghi `TODO`. Bản khung chạy được nhưng **chưa đạt tiêu chí nào**.
+Agent trong thư mục này kết hợp cấu hình qua biến môi trường, xác thực, Redis, probe, log JSON và Docker.
+Chạy từ thư mục này. Đặt `AGENT_API_KEY` trong `.env` hoặc môi trường trước khi gọi `POST /ask`.
 
 Bài chỉ được tính hoàn thành khi script chấm báo **`PASS 12/12`**:
 
@@ -52,30 +52,30 @@ Script tự khởi động agent của bạn, gọi API thật, build và chạy
 
 ---
 
-## Bản khung
+## Cấu trúc
 
 ```
 06-lab-complete/
 ├── app/
-│   ├── main.py           # TODO: /health, /ready, nối auth + rate limit + cost guard vào /ask, log JSON, shutdown
-│   ├── config.py         # TODO: đọc cấu hình từ biến môi trường
-│   ├── auth.py           # TODO: verify_api_key → 401
-│   ├── rate_limiter.py   # TODO: check_rate_limit → 429 (Redis)
-│   ├── cost_guard.py     # TODO: check_budget → 402, record_cost (Redis)
-│   └── redis_client.py   # TODO: kết nối Redis + redis_healthy() cho /ready
+│   ├── main.py           # /health, /ready, nối auth + rate limit + cost guard vào /ask, log JSON, shutdown
+│   ├── config.py         # đọc cấu hình từ biến môi trường
+│   ├── auth.py           # verify_api_key → 401
+│   ├── rate_limiter.py   # check_rate_limit → 429 (Redis)
+│   ├── cost_guard.py     # check_budget → 402, record_cost (Redis)
+│   └── redis_client.py   # kết nối Redis + redis_healthy() cho /ready
 ├── utils/mock_llm.py     # Mock LLM — có sẵn, không cần sửa
-├── Dockerfile            # TODO: viết lại thành multi-stage production
-├── docker-compose.yml    # TODO: thêm redis
+├── Dockerfile            # viết lại thành multi-stage production
+├── docker-compose.yml    # thêm redis
 ├── .dockerignore         # TODO
-├── .env.example          # TODO: liệt kê đủ biến
-├── railway.toml          # TODO (hoặc render.yaml)
-├── render.yaml           # TODO (hoặc railway.toml)
+├── .env.example          # liệt kê đủ biến
+├── railway.toml          # Cấu hình Railway
+├── render.yaml           # Cấu hình Render
 ├── requirements.txt      # Có sẵn
 ├── check_production_ready.py   # Script chấm — không sửa
 └── benchmark-observability/    # Part 7 — làm sau khi xong Part 6
 ```
 
-**Gợi ý thứ tự làm:** `/health` → `config.py` → log JSON → `auth.py` → `redis_client.py` + `/ready` → `rate_limiter.py` → `cost_guard.py` → graceful shutdown → `Dockerfile` + `.dockerignore` → `docker-compose.yml` → `railway.toml` / `render.yaml`. Hướng dẫn từng bước: [CODE_LAB.md — Part 6](../CODE_LAB.md#part-6-final-project-60-phút).
+**Thứ tự tham khảo khi đọc code:** `/health` → `config.py` → log JSON → `auth.py` → `redis_client.py` + `/ready` → `rate_limiter.py` → `cost_guard.py` → graceful shutdown → `Dockerfile` + `.dockerignore` → `docker-compose.yml` → `railway.toml` / `render.yaml`. Hướng dẫn từng bước: [CODE_LAB.md — Part 6](../CODE_LAB.md#part-6-final-project-60-phút).
 
 ---
 
@@ -85,15 +85,15 @@ Script tự khởi động agent của bạn, gọi API thật, build và chạy
 pip install -r requirements.txt
 cp .env.example .env
 
-# Chạy nhanh không cần Docker (cần Redis riêng nếu muốn test rate limit thật)
-AGENT_API_KEY=dev-key uvicorn app.main:app --reload
+# Chạy nhanh khi Redis đã chạy theo REDIS_URL
+uvicorn app.main:app --reload
 
 # Chạy cả agent + redis
 docker compose up --build
 
 curl http://localhost:8000/health
 curl -X POST http://localhost:8000/ask \
-     -H "X-API-Key: dev-key" -H "Content-Type: application/json" \
+     -H "X-API-Key: $AGENT_API_KEY" -H "Content-Type: application/json" \
      -d '{"question": "What is deployment?"}'
 ```
 
@@ -127,7 +127,7 @@ railway up
 railway domain        # nhận public URL
 ```
 
-**Render:** push repo lên GitHub → Render Dashboard → New → Blueprint → chọn repo (Render đọc `render.yaml`) → điền secret → Deploy.
+**Render:** push repo lên GitHub → Render Dashboard → New → Blueprint → chọn repo và trỏ tới `06-lab-complete/render.yaml` → thiết lập Redis và biến môi trường → Deploy.
 
 Sau khi deploy: `python check_production_ready.py --public-url <URL>` và ghi URL vào `DEPLOYMENT.md` (xem [DAY14_DELIVERY_CHECKLIST.md](../DAY14_DELIVERY_CHECKLIST.md)).
 

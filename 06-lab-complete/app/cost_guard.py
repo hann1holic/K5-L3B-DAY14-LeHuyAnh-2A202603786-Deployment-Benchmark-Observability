@@ -1,21 +1,41 @@
-"""
-Cost guard (tiêu chí 8).
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal
 
-Yêu cầu:
-  • Cộng dồn chi phí LLM (tính theo token) vào Redis
-  • Tổng chi phí vượt DAILY_BUDGET_USD (hoặc MONTHLY_BUDGET_USD) → HTTP 402
-"""
+from fastapi import HTTPException
 
-# Giá USD / 1K tokens (tham khảo gpt-4o-mini)
-PRICE_INPUT_PER_1K = 0.00015
-PRICE_OUTPUT_PER_1K = 0.0006
+from .config import settings
+from .redis_client import r
 
-
-def check_budget() -> None:
-    """Gọi TRƯỚC khi gọi LLM. Hết budget → raise HTTPException(status_code=402)."""
-    raise NotImplementedError("TODO: check_budget")
+# Store integers in Redis in units of $0.00000001 to avoid rounding on increments.
+USD_PER_UNIT = Decimal("0.00000001")
+INPUT_UNITS_PER_TOKEN = 15
+OUTPUT_UNITS_PER_TOKEN = 60
 
 
-def record_cost(input_tokens: int, output_tokens: int) -> float:
-    """Gọi SAU khi gọi LLM. Cộng chi phí của request vào tổng, trả về chi phí request."""
-    raise NotImplementedError("TODO: record_cost")
+def budget_windows(now: datetime) -> tuple:
+    tomorrow = now.date() + timedelta(days=1)
+    next_month = (now.date().replace(day=28) + timedelta(days=4)).replace(day=1)
+    day_end = datetime.combine(tomorrow, datetime.min.time(), tzinfo=timezone.utc)
+    month_end = datetime.combine(next_month, datetime.min.time(), tzinfo=timezone.utc)
+    return (
+        (f"day14:cost:day:{now:%Y-%m-%d}", settings.daily_budget_usd, day_end),
+        (f"day14:cost:month:{now:%Y-%m}", settings.monthly_budget_usd, month_end),
+    )
+
+
+def check_budget(now: datetime) -> None:
+    windows = budget_windows(now)
+    totals = r.mget([key for key, _, _ in windows])
+    for total, (_, limit, _) in zip(totals, windows):
+        if Decimal(total or "0") * USD_PER_UNIT >= limit:
+            raise HTTPException(status_code=402, detail="LLM budget exhausted")
+
+
+def record_cost(input_tokens: int, output_tokens: int, now: datetime) -> float:
+    cost = input_tokens * INPUT_UNITS_PER_TOKEN + output_tokens * OUTPUT_UNITS_PER_TOKEN
+    with r.pipeline(transaction=True) as pipe:
+        for key, _, end in budget_windows(now):
+            pipe.incrby(key, cost)
+            pipe.expireat(key, end)
+        pipe.execute()
+    return float(cost * USD_PER_UNIT)

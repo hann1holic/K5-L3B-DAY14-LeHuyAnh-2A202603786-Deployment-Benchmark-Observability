@@ -37,13 +37,21 @@ import uvicorn
 
 from auth import verify_token, authenticate_user, create_token
 from rate_limiter import rate_limiter_user, rate_limiter_admin
-from cost_guard import cost_guard
-from utils.mock_llm import ask
+from redis.exceptions import RedisError
+
+from cost_guard import PRICE_PER_1K_INPUT_TOKENS, PRICE_PER_1K_OUTPUT_TOKENS, cost_guard
+from monthly_budget import monthly_cost_guard
+from utils.mock_llm import MOCK_RESPONSES, ask
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 START_TIME = time.time()
+MAX_MOCK_OUTPUT_TOKENS = max(
+    len(answer.split()) * 2
+    for answers in MOCK_RESPONSES.values()
+    for answer in answers
+)
 
 
 @asynccontextmanager
@@ -143,12 +151,23 @@ async def ask_agent(
 
     # ✅ Cost check trước khi gọi LLM
     cost_guard.check_budget(username)
+    input_tokens = len(body.question.split()) * 2
+    if monthly_cost_guard is not None:
+        estimate = (
+            input_tokens * PRICE_PER_1K_INPUT_TOKENS
+            + MAX_MOCK_OUTPUT_TOKENS * PRICE_PER_1K_OUTPUT_TOKENS
+        ) / 1000
+        try:
+            allowed = monthly_cost_guard.check_budget(username, estimate)
+        except RedisError as exc:
+            raise HTTPException(status_code=503, detail="Budget store unavailable") from exc
+        if not allowed:
+            raise HTTPException(status_code=402, detail="Monthly budget exceeded")
 
     # Gọi LLM (mock)
     response_text = ask(body.question)
 
     # ✅ Ghi nhận usage (mock token count)
-    input_tokens = len(body.question.split()) * 2
     output_tokens = len(response_text.split()) * 2
     usage = cost_guard.record_usage(username, input_tokens, output_tokens)
 
