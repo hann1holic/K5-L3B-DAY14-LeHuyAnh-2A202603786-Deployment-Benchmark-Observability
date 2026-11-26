@@ -2,7 +2,7 @@
 
 **URL public (Render)** — [https://k5-l3b-day14-lehuyanh-2a202603786.onrender.com](https://k5-l3b-day14-lehuyanh-2a202603786.onrender.com)
 
-**Trạng thái** — Render báo deploy thành công. Kiểm tra trực tiếp ngày 26/11/2026 ghi nhận `GET /health` trả **200**, `GET /ready` trả **200** và `POST /ask` thiếu API key trả **401**. Lượt gọi có API key và ảnh cloud cần bổ sung.
+**Trạng thái** — Render báo deploy thành công. Kiểm tra trực tiếp ngày 26/11/2026 ghi nhận `GET /health` trả **200**, `GET /ready` trả **200** `POST /ask` thiếu API key trả **401** và `POST /ask` có API key trả **200**. Ảnh cloud cần bổ sung.
 
 ## Railway
 
