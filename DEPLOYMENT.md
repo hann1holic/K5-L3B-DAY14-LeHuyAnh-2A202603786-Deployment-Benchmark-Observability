@@ -1,6 +1,8 @@
 # Day 14 — Deployment
 
-**Trạng thái** — Agent có cấu hình Railway và Render. URL public và bằng chứng dashboard sẽ được bổ sung sau khi triển khai bằng tài khoản cloud.
+**URL public (Render)** — [https://k5-l3b-day14-lehuyanh-2a202603786.onrender.com](https://k5-l3b-day14-lehuyanh-2a202603786.onrender.com)
+
+**Trạng thái** — Render báo deploy thành công. Kiểm tra trực tiếp ngày 26/11/2026 ghi nhận `GET /health` trả **200**, `GET /ready` trả **200** và `POST /ask` thiếu API key trả **401**. Lượt gọi có API key và ảnh cloud cần bổ sung.
 
 ## Railway
 
@@ -11,7 +13,7 @@
 
 ## Render
 
-Dùng Blueprint `06-lab-complete/render.yaml`. Blueprint triển khai web service Docker trên gói Free và sinh `AGENT_API_KEY`. Đặt `REDIS_URL` bằng Internal URL của Render Key Value cùng region. Có thể tham khảo [cú pháp Blueprint](https://render.com/docs/blueprint-spec) và [kết nối Key Value](https://render.com/docs/key-value).
+Web Service dùng Docker, thư mục gốc `06-lab-complete` và gói Free. `REDIS_URL` dùng Internal URL của Render Key Value cùng region. `PORT` do Render cấp. `AGENT_API_KEY` là biến dùng để xác thực `POST /ask`. [Kết nối Key Value](https://render.com/docs/key-value)
 
 ## Kiểm tra HTTP
 

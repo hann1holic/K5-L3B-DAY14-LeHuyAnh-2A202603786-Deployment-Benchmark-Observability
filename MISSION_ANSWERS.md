@@ -61,7 +61,9 @@ Kiểm tra qua Nginx trên port 18024 cho kết quả `GET /health` **200** và 
 
 ### Exercises 3.1–3.2 — Railway và Render
 
-Xem [DEPLOYMENT.md](DEPLOYMENT.md) để biết trạng thái triển khai và bốn lệnh kiểm tra.
+Agent đã deploy trên Render. [https://k5-l3b-day14-lehuyanh-2a202603786.onrender.com](https://k5-l3b-day14-lehuyanh-2a202603786.onrender.com)
+
+Xem [DEPLOYMENT.md](DEPLOYMENT.md) để biết kết quả kiểm tra và cách gọi API.
 
 | Cấu hình | Railway | Render |
 |---|---|---|
