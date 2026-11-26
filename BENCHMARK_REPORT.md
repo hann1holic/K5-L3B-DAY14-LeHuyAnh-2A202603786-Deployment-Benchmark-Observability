@@ -78,7 +78,7 @@ Trong CI, khởi động agent v2, đợi `/health` trả 200 rồi chạy `pyth
 
 Dashboard theo dõi traffic (req/s), error rate (HTTP 5xx), latency p95 và saturation (in-flight). Prometheus scrape `/metrics` từng replica qua DNS nội bộ. Nginx trả 404 tại `/metrics` để giới hạn việc công khai metric. OTLP gửi trace sang Jaeger, còn log JSON dùng chung `trace_id` để tìm request tương ứng.
 
-Trong một cửa sổ Prometheus 1 phút, p95 là 294.3 ms và avg là 228.4 ms. Chênh lệch 65.9 ms cho thấy phân phối có đuôi chậm. Số request/giây theo replica lần lượt là 0.53, 0.14. Đây là một ảnh chụp tại một thời điểm. Phân phối còn phụ thuộc vào lúc replica nhận tải và kết nối keep-alive. Input đạt 44.4 token/s, output đạt 23.4 token/s. Input gồm system prompt, câu hỏi và tài liệu retrieval. Gọi `/metrics` qua Nginx trả HTTP 404.
+Trong một cửa sổ Prometheus 1 phút, p95 là 478.8 ms và avg là 255.4 ms. Chênh lệch 223.3 ms cho thấy phân phối có đuôi chậm. Số request/giây theo replica lần lượt là 8.99, 9.03. Đây là một ảnh chụp tại một thời điểm. Phân phối còn phụ thuộc vào lúc replica nhận tải và kết nối keep-alive. Input đạt 1302.8 token/s, output đạt 693.4 token/s. Input gồm system prompt, câu hỏi và tài liệu retrieval. Gọi `/metrics` qua Nginx trả HTTP 404.
 
 ### 4.2 Thí nghiệm thay đổi cấu hình và quan sát
 
