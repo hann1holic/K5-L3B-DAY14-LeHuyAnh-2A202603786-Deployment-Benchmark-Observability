@@ -2,7 +2,7 @@
 
 **URL public (Render)** — [https://k5-l3b-day14-lehuyanh-2a202603786.onrender.com](https://k5-l3b-day14-lehuyanh-2a202603786.onrender.com)
 
-**Trạng thái** — Render báo deploy thành công. Kiểm tra trực tiếp ngày 26/11/2026 ghi nhận `GET /health` trả **200**, `GET /ready` trả **200** `POST /ask` thiếu API key trả **401** và `POST /ask` có API key trả **200**. Ảnh cloud cần bổ sung.
+**Trạng thái** — Render báo deploy thành công. Kiểm tra trực tiếp ngày 26/11/2026 ghi nhận `GET /health` trả **200**, `GET /ready` trả **200** `POST /ask` thiếu API key trả **401** và `POST /ask` có API key trả **200**.
 
 ## Railway
 
@@ -28,4 +28,8 @@ curl -sS -o /dev/null -w '%{http_code}\n' -X POST "$BASE/ask" \
   -H 'Content-Type: application/json' -H "X-API-Key: $AGENT_API_KEY" -d '{"question":"Hello"}'
 ```
 
-Mã kỳ vọng theo thứ tự là `200 / 200 / 401 / 200`. Bằng chứng cloud gồm `screenshots/dashboard.png`, `screenshots/running.png` và `screenshots/test.png`.
+Mã kỳ vọng theo thứ tự là `200 / 200 / 401 / 200`. Bằng chứng cloud
+
+- [Trang tổng quan Render](screenshots/dashboard.png)
+- [Deploy thành công](screenshots/running.png)
+- [API có xác thực trả HTTP 200](screenshots/test.png)
